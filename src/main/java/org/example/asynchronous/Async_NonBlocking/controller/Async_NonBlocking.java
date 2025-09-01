@@ -14,16 +14,19 @@ public class Async_NonBlocking {
 
     @GetMapping("/async/nonblocking")
     public Mono<String> getData() {
-        System.out.println("[Controller] 요청 시작 스레드: " + Thread.currentThread().getName());
+        System.out.println("[Controller] 요청 시작 스레드: " + Thread.currentThread().getName() + " - WebClient 호출 시작");
 
-        return webClient.get()
+        Mono<String> apiCallMono = webClient.get()
                 .uri("/todos/1")
                 .retrieve()
-                .bodyToMono(String.class)
-                .map(response -> {
-                    // 이 블록은 WebClient가 응답을 받았을 때 실행됨
-                    System.out.println("[Worker] 응답 처리 스레드: " + Thread.currentThread().getName());
-                    return "결과: " + response;
-                });
+                .bodyToMono(String.class);
+
+        System.out.println("[Controller] 메인 스레드는 API 응답을 기다리지 않고 다른 작업 수행 중...");
+        System.out.println("[Controller] 다른 작업 완료: " + Thread.currentThread().getName());
+
+        return apiCallMono.map(response -> {
+            System.out.println("[Worker] 응답 처리 스레드: " + Thread.currentThread().getName());
+            return "결과: " + response;
+        });
     }
 }

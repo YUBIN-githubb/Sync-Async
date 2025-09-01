@@ -27,7 +27,7 @@ public class Sync_NonBlocking {
         // 작업이 완료될 때까지 계속 확인 (polling)
         while (!future.isDone()) {
             System.out.println("작업 완료 여부 확인 중...");
-            //Thread.sleep(100);
+            Thread.sleep(100);
         }
 
         String result = future.get();

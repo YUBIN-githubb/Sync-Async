@@ -24,6 +24,8 @@ public class Sync_Blocking {
                 .bodyToMono(String.class)
                 .block();
 
+        System.out.println("[Controller] 메인 스레드는 API 응답을 기다려야만 다음 작업 수행 가능");
+
         System.out.println("[Controller] 요청 완료: " + Thread.currentThread().getName());
         return "결과: " + response;
     }
